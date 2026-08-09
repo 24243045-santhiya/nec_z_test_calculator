@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Learn{% endblock %}
+
+{% block content %}
+
+<section class="learn-page">
+  <div class="learn-header">
+    <h1>📚 Learn Z-Test</h1>
+    <p>Everything you need to know about Z-Tests in a simple and easy-to-understand format</p>
+  </div>
+
+  <div class="learn-top-grid">
+    <div class="learn-card">
+      <h2>🤔 What is a Z-Test?</h2>
+      <p>
+        A Z-Test is a statistical test used to determine whether two population means are different
+        when the population variance is known and the sample size is large.
+      </p>
+      <p>
+        It uses the <strong>standard normal distribution</strong> to calculate the probability
+        of observing the data if the null hypothesis is true.
+      </p>
+    </div>
+
+    <div class="learn-card">
+      <h2>📐 The Formula</h2>
+      <div class="formula-box">
+        <p><strong>One Sample:</strong> Z = (x̄ − μ) / (σ / √n)</p>
+        <p><strong>Two Sample:</strong> Z = (x̄₁ − x̄₂) / √((σ₁²/n₁) + (σ₂²/n₂))</p>
+      </div>
+
+      <div class="formula-notes">
+        <p><strong>x̄</strong> = Sample Mean</p>
+        <p><strong>μ</strong> = Population Mean</p>
+        <p><strong>σ</strong> = Population Standard Deviation</p>
+        <p><strong>n</strong> = Sample Size</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="learn-bottom-grid">
+    <div class="learn-card">
+      <h2>📋 When to Use Z-Test?</h2>
+      <ul class="learn-list good-list">
+        <li>Population standard deviation is known</li>
+        <li>Sample size is large (n ≥ 30)</li>
+        <li>Data is normally distributed</li>
+        <li>Samples are independent</li>
+      </ul>
+
+      <ul class="learn-list bad-list">
+        <li>Do not use when σ is unknown. Use t-test instead.</li>
+      </ul>
+    </div>
+
+    <div class="learn-card">
+      <h2>↔️ Types of Z-Tests</h2>
+
+      <div class="type-box left-accent">
+        <h3>Two-Tailed Test</h3>
+        <p>Used when the mean is <strong>different</strong> (≠).</p>
+      </div>
+
+      <div class="type-box center-accent">
+        <h3>Left-Tailed Test</h3>
+        <p>Used when the mean is <strong>less than</strong> (&lt;).</p>
+      </div>
+
+      <div class="type-box right-accent">
+        <h3>Right-Tailed Test</h3>
+        <p>Used when the mean is <strong>greater than</strong> (&gt;).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="learn-card table-card">
+    <h2>📊 Decision Rule</h2>
+    <div class="table-wrap">
+      <table class="learn-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Condition</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Two-Tailed Test</td>
+            <td>|Z| &gt; Z(α/2)</td>
+            <td>Reject H₀</td>
+          </tr>
+          <tr>
+            <td>Left-Tailed Test</td>
+            <td>Z &lt; -Z(α)</td>
+            <td>Reject H₀</td>
+          </tr>
+          <tr>
+            <td>Right-Tailed Test</td>
+            <td>Z &gt; Z(α)</td>
+            <td>Reject H₀</td>
+          </tr>
+          <tr>
+            <td>P-Value Method</td>
+            <td>p &lt; α</td>
+            <td>Reject H₀</td>
+          </tr>
+          <tr>
+            <td>Otherwise</td>
+            <td>Condition not satisfied</td>
+            <td>Fail to Reject H₀</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

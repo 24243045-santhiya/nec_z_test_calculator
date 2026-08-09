@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+{% block title %}Z-Table{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>📋 Z-Table</h1>
+  <p>Standard Normal Distribution Probability Table</p>
+</div>
+
+<div class="ztable-wrapper">
+
+  <!-- SEARCH BAR -->
+  <div class="glass-card" style="margin-bottom:1rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h2 style="font-size:1.2rem;margin-bottom:0.3rem;">Z-Table — Standard Normal Distribution</h2>
+        <p style="font-size:0.9rem;color:#d8d8f0;">
+          Type a Z value to highlight the exact row, column and probability
+        </p>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.7rem;">
+        <label style="font-size:0.9rem;color:#d8d8f0;">Search Z value:</label>
+        <input type="number" id="zInput" class="input-field" placeholder="e.g. 1.96 or -1.96" step="0.01"
+               style="width:170px;padding:0.7rem 1rem;"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="zt-tabs">
+    <button class="zt-tab zt-left active" onclick="switchTab('left')">
+      ◀ Left-Tail &nbsp; P(Z &lt; z)
+    </button>
+    <button class="zt-tab zt-right" onclick="switchTab('right')">
+      Right-Tail ▶ &nbsp; P(Z &gt; z)
+    </button>
+    <button class="zt-tab zt-two" onclick="switchTab('two')">
+      ◀ Two-Tail ▶ &nbsp; P(|Z| &gt; |z|)
+    </button>
+  </div>
+
+  <!-- INFO BAR -->
+  <div id="infoBar" class="zt-info"></div>
+
+  <!-- TABLE -->
+  <div class="glass-card" style="padding:0;overflow:hidden;">
+    <div class="zt-table-scroll">
+      <table class="zt-table" id="ztMain"></table>
+    </div>
+  </div>
+
+  <!-- RESULT BAR -->
+  <div id="resultBar" class="zt-result" style="display:none;"></div>
+
+</div>
+
+<style>
+.ztable-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+}
+
+.zt-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.zt-tab {
+  padding: 0.7rem 1.4rem;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.25s;
+}
+
+.zt-left {
+  background: rgba(255,82,82,0.12);
+  color: #ff8a8a;
+  border-color: rgba(255,82,82,0.3);
+}
+.zt-left.active {
+  background: #ff5252;
+  color: #fff;
+  border-color: #ff5252;
+}
+
+.zt-right {
+  background: rgba(0,200,83,0.12);
+  color: #69f0ae;
+  border-color: rgba(0,200,83,0.25);
+}
+.zt-right.active {
+  background: #00c853;
+  color: #fff;
+  border-color: #00c853;
+}
+
+.zt-two {
+  background: rgba(108,99,255,0.12);
+  color: #a78bfa;
+  border-color: rgba(108,99,255,0.3);
+}
+.zt-two.active {
+  background: #6c63ff;
+  color: #fff;
+  border-color: #6c63ff;
+}
+
+.zt-info {
+  padding: 0.85rem 1.2rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  margin-bottom: 1rem;
+  font-family: monospace;
+}
+
+.zt-info.left {
+  background: rgba(255,82,82,0.1);
+  border: 1px solid rgba(255,82,82,0.3);
+  color: #ff8a8a;
+}
+.zt-info.right {
+  background: rgba(0,200,83,0.1);
+  border: 1px solid rgba(0,200,83,0.3);
+  color: #69f0ae;
+}
+.zt-info.two {
+  background: rgba(108,99,255,0.1);
+  border: 1px solid rgba(108,99,255,0.35);
+  color: #a78bfa;
+}
+
+.zt-table-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 520px;
+}
+
+.zt-table {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 100%;
+}
+
+.zt-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #1e1b4b;
+  color: #a78bfa;
+  font-weight: 700;
+  padding: 9px 11px;
+  text-align: center;
+  border-bottom: 2px solid rgba(108,99,255,0.45);
+  white-space: nowrap;
+}
+
+.zt-table thead th.zcol-head {
+  left: 0;
+  z-index: 3;
+  color: #ffd700;
+}
+
+.zt-table tbody td {
+  padding: 7px 11px;
+  text-align: center;
+  color: rgba(255,255,255,0.82);
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+  font-family: monospace;
+  white-space: nowrap;
+}
+
+.zt-table tbody td.zcol {
+  position: sticky;
+  left: 0;
+  background: #1a1740;
+  color: #ffd700;
+  font-weight: 700;
+  border-right: 1px solid rgba(108,99,255,0.3);
+}
+
+.zt-table tbody tr:hover td {
+  background: rgba(255,255,255,0.04);
+}
+.zt-table tbody tr:hover td.zcol {
+  background: #1a1740;
+}
+
+td.hl-row {
+  background: rgba(108,99,255,0.12) !important;
+  color: #fff !important;
+}
+
+td.hl-col {
+  background: rgba(255,214,0,0.08) !important;
+  color: #fff !important;
+}
+
+td.hl-cell {
+  background: #6c63ff !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.zt-result {
+  margin-top: 1rem;
+  padding: 1rem 1.4rem;
+  border-radius: 12px;
+  font-size: 0.98rem;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.zt-result.left {
+  background: rgba(255,82,82,0.12);
+  border: 1px solid rgba(255,82,82,0.4);
+  color: #ff8a8a;
+}
+.zt-result.right {
+  background: rgba(0,200,83,0.12);
+  border: 1px solid rgba(0,200,83,0.4);
+  color: #69f0ae;
+}
+.zt-result.two {
+  background: rgba(108,99,255,0.12);
+  border: 1px solid rgba(108,99,255,0.4);
+  color: #a78bfa;
+}
+</style>
+
+<script>
+(function () {
+  function erf(x) {
+    const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741,
+          a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    const sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    const t = 1 / (1 + p * x);
+    const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+
+  function Phi(z) {
+    return 0.5 * (1 + erf(z / Math.sqrt(2)));
+  }
+
+  const COLS = ['0.00','0.01','0.02','0.03','0.04','0.05','0.06','0.07','0.08','0.09'];
+  let tab = 'left';
+  let searchZ = null;
+
+  function getRows() {
+    const rows = [];
+    for (let z = -3.9; z <= 3.9001; z += 0.1) {
+      rows.push(parseFloat(z.toFixed(1)));
+    }
+    return rows;
+  }
+
+  function getLeftValue(rowZ, colStr) {
+    const zFull = rowZ >= 0
+      ? rowZ + parseFloat(colStr)
+      : rowZ - parseFloat(colStr);
+    return parseFloat(Phi(zFull).toFixed(5));
+  }
+
+  function getDisplayValue(rowZ, colStr) {
+    const left = getLeftValue(rowZ, colStr);
+
+    if (tab === 'left') {
+      return left.toFixed(5);
+    }
+    if (tab === 'right') {
+      return (1 - left).toFixed(5);
+    }
+    return (2 * (1 - Phi(Math.abs(rowZ >= 0 ? rowZ + parseFloat(colStr) : rowZ - parseFloat(colStr))))).toFixed(5);
+  }
+
+  function getHighlightParts() {
+    if (searchZ === null || isNaN(searchZ)) return { row: null, colIndex: null };
+
+    const absZ = Math.abs(searchZ);
+    const rowBase = Math.floor(absZ * 10) / 10;
+    let colIndex = Math.round((absZ - rowBase) * 100);
+
+    if (colIndex > 9) colIndex = 9;
+
+    const signedRow = searchZ < 0 ? -rowBase : rowBase;
+    return {
+      row: parseFloat(signedRow.toFixed(1)),
+      colIndex: colIndex
+    };
+  }
+
+  function renderTable() {
+    const rows = getRows();
+    const { row: hlRow, colIndex: hlCol } = getHighlightParts();
+
+    let html = '<thead><tr><th class="zcol-head">Z</th>';
+    COLS.forEach(c => { html += `<th>${c}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    rows.forEach(z => {
+      const isHRow = hlRow !== null && z === hlRow;
+      html += '<tr>';
+      html += `<td class="zcol${isHRow ? ' hl-row' : ''}">${z.toFixed(1)}</td>`;
+
+      COLS.forEach((c, ci) => {
+        const isHCol = hlCol !== null && ci === hlCol;
+        const isCell = isHRow && isHCol;
+        const cls = isCell ? 'hl-cell' : (isHRow ? 'hl-row' : (isHCol ? 'hl-col' : ''));
+        html += `<td class="${cls}">${getDisplayValue(z, c)}</td>`;
+      });
+
+      html += '</tr>';
+    });
+
+    html += '</tbody>';
+    document.getElementById('ztMain').innerHTML = html;
+  }
+
+  function renderInfo() {
+    const bar = document.getElementById('infoBar');
+    bar.className = 'zt-info';
+
+    if (tab === 'left') {
+      bar.classList.add('left');
+      bar.innerHTML = 'P(Z &lt; z) — Cumulative probability from LEFT.';
+    } else if (tab === 'right') {
+      bar.classList.add('right');
+      bar.innerHTML = 'P(Z &gt; z) — Right-tail probability.';
+    } else {
+      bar.classList.add('two');
+      bar.innerHTML = 'P(|Z| &gt; |z|) — Two-tail probability.';
+    }
+  }
+
+  function renderResult() {
+    const rb = document.getElementById('resultBar');
+
+    if (searchZ === null || isNaN(searchZ)) {
+      rb.style.display = 'none';
+      return;
+    }
+
+    const absZ = Math.abs(searchZ);
+    const rowBase = Math.floor(absZ * 10) / 10;
+    let colIndex = Math.round((absZ - rowBase) * 100);
+    if (colIndex > 9) colIndex = 9;
+
+    const colStr = COLS[colIndex];
+    const signedRow = searchZ < 0 ? -rowBase : rowBase;
+
+    let pval, label, cls;
+
+    if (tab === 'left') {
+      pval = Phi(searchZ).toFixed(5);
+      label = `P(Z &lt; ${searchZ.toFixed(2)}) = <strong>${pval}</strong>`;
+      cls = 'zt-result left';
+    } else if (tab === 'right') {
+      pval = (1 - Phi(searchZ)).toFixed(5);
+      label = `P(Z &gt; ${searchZ.toFixed(2)}) = <strong>${pval}</strong>`;
+      cls = 'zt-result right';
+    } else {
+      pval = (2 * (1 - Phi(Math.abs(searchZ)))).toFixed(5);
+      label = `P(|Z| &gt; ${Math.abs(searchZ).toFixed(2)}) = <strong>${pval}</strong>`;
+      cls = 'zt-result two';
+    }
+
+    rb.className = cls;
+    rb.style.display = 'block';
+    rb.innerHTML = `
+      Z = ${searchZ.toFixed(2)}
+      &nbsp; | &nbsp;
+      Row: ${signedRow.toFixed(1)}
+      &nbsp; + &nbsp;
+      Col: ${colStr}
+      &nbsp; → &nbsp;
+      ${label}
+    `;
+  }
+
+  window.switchTab = function (t) {
+    tab = t;
+    document.querySelectorAll('.zt-tab').forEach(el => el.classList.remove('active'));
+    document.querySelector('.zt-' + t).classList.add('active');
+    renderInfo();
+    renderTable();
+    renderResult();
+  };
+
+  document.getElementById('zInput').addEventListener('input', function () {
+    const v = parseFloat(this.value);
+    searchZ = isNaN(v) ? null : v;
+    renderTable();
+    renderResult();
+  });
+
+  renderInfo();
+  renderTable();
+})();
+</script>
+
+{% endblock %}

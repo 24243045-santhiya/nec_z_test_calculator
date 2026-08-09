@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Analysis{% endblock %}
+
+{% block content %}
+
+<section class="analysis-page">
+  <div class="analysis-header">
+    <h1>📊 Z-Test Analysis</h1>
+    <p>Enter your data below and get instant results</p>
+  </div>
+
+  <div class="analyze-layout">
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="glass-card config-card">
+        <h2>⚙️ Configuration</h2>
+
+        <div id="errorMsg" style="display:none;"></div>
+
+        <div class="form-group">
+          <label for="testType">TEST TYPE</label>
+          <select id="testType" onchange="switchTest()" class="form-control">
+            <option value="one_sample">One Sample Z-Test</option>
+            <option value="two_sample">Two Sample Z-Test</option>
+          </select>
+        </div>
+
+        <div id="oneSampleForm">
+          <div class="form-grid two-col">
+            <div>
+              <label for="x_bar">SAMPLE MEAN (X̄)</label>
+              <input type="number" id="x_bar" class="form-control" step="any" placeholder="Enter sample mean">
+            </div>
+
+            <div>
+              <label for="mu">POPULATION MEAN (M)</label>
+              <input type="number" id="mu" class="form-control" step="any" placeholder="Enter population mean">
+            </div>
+
+            <div>
+              <label for="sigma">STD DEVIATION (Σ)</label>
+              <input type="number" id="sigma" class="form-control" step="any" placeholder="Enter std deviation">
+            </div>
+
+            <div>
+              <label for="n">SAMPLE SIZE (N)</label>
+              <input type="number" id="n" class="form-control" step="1" placeholder="Enter sample size">
+            </div>
+          </div>
+        </div>
+
+        <div id="twoSampleForm" style="display:none;">
+          <div class="form-grid two-col">
+            <div>
+              <label for="x1">SAMPLE 1 MEAN (X̄₁)</label>
+              <input type="number" id="x1" class="form-control" step="any" placeholder="Enter first sample mean">
+            </div>
+
+            <div>
+              <label for="x2">SAMPLE 2 MEAN (X̄₂)</label>
+              <input type="number" id="x2" class="form-control" step="any" placeholder="Enter second sample mean">
+            </div>
+
+            <div>
+              <label for="s1">STD DEV 1 (Σ₁)</label>
+              <input type="number" id="s1" class="form-control" step="any" placeholder="Enter first std deviation">
+            </div>
+
+            <div>
+              <label for="s2">STD DEV 2 (Σ₂)</label>
+              <input type="number" id="s2" class="form-control" step="any" placeholder="Enter second std deviation">
+            </div>
+
+            <div>
+              <label for="n1">SAMPLE SIZE 1 (N₁)</label>
+              <input type="number" id="n1" class="form-control" step="1" placeholder="Enter first sample size">
+            </div>
+
+            <div>
+              <label for="n2">SAMPLE SIZE 2 (N₂)</label>
+              <input type="number" id="n2" class="form-control" step="1" placeholder="Enter second sample size">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid two-col mini-grid">
+          <div>
+            <label for="alpha">SIGNIFICANCE LEVEL (A)</label>
+            <select id="alpha" class="form-control">
+              <option value="0.10">0.10 (10%)</option>
+              <option value="0.05" selected>0.05 (5%)</option>
+              <option value="0.01">0.01 (1%)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="tail">TEST TAIL</label>
+            <select id="tail" class="form-control">
+              <option value="two" selected>Two-Tailed</option>
+              <option value="left">Left-Tailed</option>
+              <option value="right">Right-Tailed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="button-row analysis-buttons">
+          <button class="btn btn-primary" onclick="calculate()">🔍 Calculate</button>
+          <button class="btn btn-secondary" onclick="loadExample('one')">📋 Example 1</button>
+          <button class="btn btn-secondary" onclick="loadExample('two')">📋 Example 2</button>
+          <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div id="resultsPanel" style="display:none;">
+        <div id="decisionCard" class="glass-card decision-card" style="padding:24px; margin-bottom:24px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div id="decisionIcon" style="font-size:32px;">✅</div>
+            <div>
+              <h3 id="decisionText" style="margin:0 0 6px;"></h3>
+              <p id="interpretText" style="margin:0;"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="glass-card result-box">
+            <h4>Z VALUE</h4>
+            <p id="zVal"></p>
+          </div>
+
+          <div class="glass-card result-box">
+            <h4>P-VALUE</h4>
+            <p id="pVal"></p>
+          </div>
+
+          <div class="glass-card result-box">
+            <h4>CRITICAL</h4>
+            <p id="critVal"></p>
+          </div>
+
+          <div class="glass-card result-box">
+            <h4>STD ERROR</h4>
+            <p id="seVal"></p>
+          </div>
+        </div>
+
+        <div class="glass-card section-card">
+          <h3>📈 Normal Distribution Curve</h3>
+          <div id="plotDiv" style="min-height:420px;"></div>
+        </div>
+
+        <div class="glass-card section-card">
+          <h3>🧮 Step-by-Step Solution</h3>
+          <div id="stepsDiv"></div>
+        </div>
+
+        <div class="analysis-export">
+          <button class="btn btn-primary export-btn" onclick="exportPDF()">📄 Export PDF Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

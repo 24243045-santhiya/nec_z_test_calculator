@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<section class="college-header">
+  <img src="{{ url_for('static', filename='images/nec_logo.png') }}" alt="NEC Logo" class="college-logo">
+
+  <h1 class="college-name">NATIONAL ENGINEERING COLLEGE, Kovilpatti</h1>
+  <h2 class="dept-name">Department of Artificial Intelligence &amp; Data Science</h2>
+
+  <p class="info-line"><strong>Developed by:</strong> G. SANTHIYA, II Year AI&amp;DS</p>
+  <p class="info-line"><strong>Reg. No:</strong> 24243045</p>
+  <p class="info-line"><strong>Course Coordinator:</strong> Dr. J. NASKATH, Asso. Prof / AI&amp;DS</p>
+</section>
+
+<section class="hero-text">
+  <div class="badge">🔬 Statistical Analysis Tool</div>
+  <h1>Z-Test Analysis <span class="gradient-text">Made Simple</span></h1>
+  <p class="hero-sub">
+    Perform One Sample and Two Sample Z-Tests with clear calculations,
+    critical values, p-values, decision, interpretation, and graph visualization.
+  </p>
+</section>
+
+<section class="calculator-section">
+  <h2 class="section-title">Z-Test Calculator</h2>
+
+  <div class="glass-card calc-card">
+    <div id="errorMsg" style="display:none; color:#ff6b6b; font-weight:600; margin-bottom:16px;"></div>
+
+    <div class="form-grid top-grid">
+      <div>
+        <label for="testType">Test Type</label>
+        <select id="testType" onchange="switchTest()" class="form-control">
+          <option value="one_sample">One Sample Z-Test</option>
+          <option value="two_sample">Two Sample Z-Test</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="tail">Tail Type</label>
+        <select id="tail" class="form-control">
+          <option value="left">One-Tailed Left Test</option>
+          <option value="right">One-Tailed Right Test</option>
+          <option value="two" selected>Two-Tailed Test</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="alpha">Significance Level (α)</label>
+        <input type="number" id="alpha" class="form-control" step="any" value="0.05" placeholder="0.05">
+      </div>
+    </div>
+
+    <div id="oneSampleForm">
+      <h3 class="sub-heading">One Sample Z-Test Inputs</h3>
+      <div class="form-grid">
+        <div>
+          <label for="x_bar">Sample Mean (x̄)</label>
+          <input type="number" id="x_bar" class="form-control" step="any" placeholder="Enter sample mean">
+        </div>
+
+        <div>
+          <label for="mu">Population Mean (μ)</label>
+          <input type="number" id="mu" class="form-control" step="any" placeholder="Enter population mean">
+        </div>
+
+        <div>
+          <label for="sigma">Population Standard Deviation (σ)</label>
+          <input type="number" id="sigma" class="form-control" step="any" placeholder="Enter population standard deviation">
+        </div>
+
+        <div>
+          <label for="n">Sample Size (n)</label>
+          <input type="number" id="n" class="form-control" step="1" placeholder="Enter sample size">
+        </div>
+      </div>
+    </div>
+
+    <div id="twoSampleForm" style="display:none;">
+      <h3 class="sub-heading">Two Sample Z-Test Inputs</h3>
+      <div class="form-grid">
+        <div>
+          <label for="x1">Sample 1 Mean (x̄₁)</label>
+          <input type="number" id="x1" class="form-control" step="any" placeholder="Enter first sample mean">
+        </div>
+
+        <div>
+          <label for="x2">Sample 2 Mean (x̄₂)</label>
+          <input type="number" id="x2" class="form-control" step="any" placeholder="Enter second sample mean">
+        </div>
+
+        <div>
+          <label for="s1">Sample 1 Std Dev (σ₁)</label>
+          <input type="number" id="s1" class="form-control" step="any" placeholder="Enter first std deviation">
+        </div>
+
+        <div>
+          <label for="s2">Sample 2 Std Dev (σ₂)</label>
+          <input type="number" id="s2" class="form-control" step="any" placeholder="Enter second std deviation">
+        </div>
+
+        <div>
+          <label for="n1">Sample 1 Size (n₁)</label>
+          <input type="number" id="n1" class="form-control" step="1" placeholder="Enter first sample size">
+        </div>
+
+        <div>
+          <label for="n2">Sample 2 Size (n₂)</label>
+          <input type="number" id="n2" class="form-control" step="1" placeholder="Enter second sample size">
+        </div>
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="btn btn-primary" onclick="calculate()">Calculate</button>
+      <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+      <button class="btn btn-secondary" onclick="loadExample('one')">Load One-Sample Example</button>
+      <button class="btn btn-secondary" onclick="loadExample('two')">Load Two-Sample Example</button>
+      <button class="btn btn-secondary" onclick="exportPDF()">Export PDF</button>
+    </div>
+  </div>
+</section>
+
+<section id="resultsPanel" style="display:none;">
+  <div id="decisionCard" class="glass-card decision-card" style="padding:24px; margin-bottom:24px;">
+    <div style="display:flex; align-items:center; gap:14px;">
+      <div id="decisionIcon" style="font-size:32px;">✅</div>
+      <div>
+        <h3 id="decisionText" style="margin:0 0 6px;"></h3>
+        <p id="interpretText" style="margin:0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-grid">
+    <div class="glass-card result-box">
+      <h4>Z-Value</h4>
+      <p id="zVal"></p>
+    </div>
+
+    <div class="glass-card result-box">
+      <h4>P-Value</h4>
+      <p id="pVal"></p>
+    </div>
+
+    <div class="glass-card result-box">
+      <h4>Critical Value(s)</h4>
+      <p id="critVal"></p>
+    </div>
+
+    <div class="glass-card result-box">
+      <h4>Standard Error</h4>
+      <p id="seVal"></p>
+    </div>
+  </div>
+
+  <div class="glass-card section-card">
+    <h3>Normal Distribution Graph</h3>
+    <div id="plotDiv" style="min-height:420px;"></div>
+  </div>
+
+  <div class="glass-card section-card">
+    <h3>Step-by-Step Solution</h3>
+    <div id="stepsDiv"></div>
+  </div>
+</section>
+
+{% endblock %}
